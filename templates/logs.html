@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-4">Log de Movimentações</h1>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped" id="logsTable">
+                <thead>
+                    <tr>
+                        <th>Nº Recibo</th>
+                        <th>Data</th>
+                        <th>Unidade</th>
+                        <th>Tipo</th>
+                        <th>Origem</th>
+                        <th>Destino</th>
+                        <th>Responsável Entrega</th>
+                        <th>Responsável Recebimento</th>
+                        <th>Equipamentos</th>
+                        {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+                        <th>Usuário</th>
+                        {% endif %}
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transfer in transfers %}
+                    <tr>
+                        <td>{{ transfer.transfer_number }}</td>
+                        <td>{{ transfer.date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ transfer.unit.code }}</td>
+                        <td>{{ transfer.movement_type }}</td>
+                        <td>{{ transfer.origin_sector }}</td>
+                        <td>{{ transfer.destination_sector }}</td>
+                        <td>{{ transfer.sender }}</td>
+                        <td>{{ transfer.receiver }}</td>
+                        <td>{{ transfer.equipments|length }} item(ns)</td>
+                        {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+                        <td>
+                            <small class="text-muted">Por: {{ transfer.creator.name }}</small>
+                        </td>
+                        {% endif %}
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('generate_pdf', transfer_id=transfer.id) }}"
+                                   class="btn btn-sm btn-info" target="_blank">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>
+                                {% if is_admin() %}
+                                <form method="POST" action="{{ url_for('delete_transfer', transfer_id=transfer.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Tem certeza que deseja excluir esta movimentação? Esta ação não pode ser desfeita!')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Verificar se a tabela existe e tem dados
+    const table = document.getElementById('logsTable');
+    if (table) {
+        // DataTables com verificação de inicialização
+        if (!$.fn.DataTable.isDataTable('#logsTable')) {
+            $('#logsTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.5/i18n/pt-BR.json'
+                },
+                pageLength: 25,
+                order: [[1, 'desc']],
+                responsive: true,
+                autoWidth: false,
+                destroy: true // Destruir qualquer instância anterior
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

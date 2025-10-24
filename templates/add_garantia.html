@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-shield-alt"></i> Nova Garantia</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="garantiaForm" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="patrimony_number" class="form-label">Número de Patrimônio *</label>
+                                <input type="text" class="form-control patrimony" id="patrimony_number"
+                                       name="patrimony_number" required maxlength="8" pattern="[0-9]{8}"
+                                       placeholder="Digite o número de patrimônio">
+                                <div class="form-text">8 dígitos numéricos</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="equipamento" class="form-label">Equipamento *</label>
+                                <input type="text" class="form-control uppercase" id="equipamento" name="equipamento"
+                                       required placeholder="Ex: NOTEBOOK DELL, MONITOR LG">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="problema" class="form-label">Problema/Defeito *</label>
+                        <textarea class="form-control uppercase" id="problema" name="problema"
+                                  rows="3" required placeholder="Descreva o problema ou defeito do equipamento"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="data_envio" class="form-label">Data de Envio *</label>
+                                <input type="date" class="form-control" id="data_envio" name="data_envio" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="data_retorno_prevista" class="form-label">Data Prevista de Retorno *</label>
+                                <input type="date" class="form-control" id="data_retorno_prevista" name="data_retorno_prevista" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="data_retorno_efetivo" class="form-label">Data Efetiva de Retorno</label>
+                                <input type="date" class="form-control" id="data_retorno_efetivo" name="data_retorno_efetivo">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="fornecedor" class="form-label">Fornecedor *</label>
+                                <input type="text" class="form-control uppercase" id="fornecedor" name="fornecedor"
+                                       required placeholder="Ex: DELL BRASIL, LG ELECTRONICS">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="status" class="form-label">Status *</label>
+                                <select class="form-select" id="status" name="status" required>
+                                    <option value="Enviado">Enviado</option>
+                                    <option value="Em conserto">Em conserto</option>
+                                    <option value="Devolvido">Devolvido</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="numero_nota_fiscal" class="form-label">Número da Nota Fiscal</label>
+                                <input type="text" class="form-control uppercase" id="numero_nota_fiscal" name="numero_nota_fiscal"
+                                       placeholder="Número da nota fiscal">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="numero_rastreio" class="form-label">Número de Rastreio</label>
+                                <input type="text" class="form-control uppercase" id="numero_rastreio" name="numero_rastreio"
+                                       placeholder="Código de rastreio">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="unidade_id" class="form-label">Unidade *</label>
+                                <select class="form-select" id="unidade_id" name="unidade_id" required
+                                        onchange="carregarSetores(this.value)">
+                                    <option value="">Selecione a unidade...</option>
+                                    {% for unidade in unidades %}
+                                    <option value="{{ unidade.id }}">{{ unidade.code }} - {{ unidade.description }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="setor_id" class="form-label">Setor *</label>
+                                <select class="form-select" id="setor_id" name="setor_id" required disabled>
+                                    <option value="">Primeiro selecione a unidade</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO DE UPLOAD DE DOCUMENTOS -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-file-upload"></i> Documentos Digitalizados</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="nota_fiscal_garantia" class="form-label">Nota Fiscal da Garantia</label>
+                                        <input type="file" class="form-control" id="nota_fiscal_garantia"
+                                               name="nota_fiscal_garantia" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                        <div class="form-text">PDF, JPG, PNG, DOC (Max: 5MB)</div>
+                                        <div class="file-preview mt-2" id="preview-nota-fiscal"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="nota_recolhimento" class="form-label">Nota de Recolhimento</label>
+                                        <input type="file" class="form-control" id="nota_recolhimento"
+                                               name="nota_recolhimento" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                        <div class="form-text">PDF, JPG, PNG, DOC (Max: 5MB)</div>
+                                        <div class="file-preview mt-2" id="preview-recolhimento"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="nota_entrega_novo" class="form-label">Nota de Entrega (Novo Equip.)</label>
+                                        <input type="file" class="form-control" id="nota_entrega_novo"
+                                               name="nota_entrega_novo" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                        <div class="form-text">PDF, JPG, PNG, DOC (Max: 5MB)</div>
+                                        <div class="file-preview mt-2" id="preview-entrega"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-4">
+                        <label for="observacoes" class="form-label">Observações</label>
+                        <textarea class="form-control uppercase" id="observacoes" name="observacoes"
+                                  rows="3" placeholder="Informações adicionais sobre a garantia"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="submit" class="btn btn-success me-md-2">
+                            <i class="fas fa-save"></i> Cadastrar Garantia
+                        </button>
+                        <a href="{{ url_for('garantias_management') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function carregarSetores(unidadeId) {
+    const setorSelect = document.getElementById('setor_id');
+
+    if (!unidadeId) {
+        setorSelect.innerHTML = '<option value="">Primeiro selecione a unidade</option>';
+        setorSelect.disabled = true;
+        return;
+    }
+
+    fetch(`/api/setores_por_unidade/${unidadeId}`)
+        .then(response => response.json())
+        .then(data => {
+            setorSelect.innerHTML = '<option value="">Selecione o setor...</option>';
+            data.forEach(setor => {
+                setorSelect.innerHTML += `<option value="${setor.id}">${setor.nome}</option>`;
+            });
+            setorSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Erro ao carregar setores:', error);
+            setorSelect.innerHTML = '<option value="">Erro ao carregar setores</option>';
+        });
+}
+
+// Preview de arquivos
+function setupFilePreview(inputId, previewId) {
+    const input = document.getElementById(inputId);
+    const preview = document.getElementById(previewId);
+
+    input.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            // Verificar tamanho do arquivo (5MB máximo)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('O arquivo deve ter no máximo 5MB!');
+                this.value = '';
+                preview.innerHTML = '';
+                return;
+            }
+
+            // Mostrar preview
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `
+                        <div class="alert alert-info p-2">
+                            <img src="${e.target.result}" class="img-thumbnail" style="max-height: 100px;">
+                            <div class="small">${file.name} (${(file.size/1024/1024).toFixed(2)} MB)</div>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = `
+                    <div class="alert alert-info p-2">
+                        <i class="fas fa-file fa-2x"></i>
+                        <div class="small">${file.name} (${(file.size/1024/1024).toFixed(2)} MB)</div>
+                    </div>
+                `;
+            }
+        } else {
+            preview.innerHTML = '';
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Máscara para patrimônio
+    const patrimonyInput = document.getElementById('patrimony_number');
+    patrimonyInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 8);
+    });
+
+    // Converter para maiúsculas
+    const uppercaseInputs = document.querySelectorAll('.uppercase');
+    uppercaseInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    });
+
+    // Preencher automaticamente a data de envio com hoje
+    document.getElementById('data_envio').value = new Date().toISOString().split('T')[0];
+
+    // Calcular data de retorno prevista (30 dias após envio)
+    document.getElementById('data_envio').addEventListener('change', function() {
+        const dataEnvio = new Date(this.value);
+        if (!isNaN(dataEnvio.getTime())) {
+            const dataRetorno = new Date(dataEnvio);
+            dataRetorno.setDate(dataRetorno.getDate() + 30);
+            document.getElementById('data_retorno_prevista').value = dataRetorno.toISOString().split('T')[0];
+        }
+    });
+
+    // Configurar previews dos arquivos
+    setupFilePreview('nota_fiscal_garantia', 'preview-nota-fiscal');
+    setupFilePreview('nota_recolhimento', 'preview-recolhimento');
+    setupFilePreview('nota_entrega_novo', 'preview-entrega');
+
+    // Validação do formulário
+    const form = document.getElementById('garantiaForm');
+    form.addEventListener('submit', function(e) {
+        // Validar tamanho dos arquivos
+        const files = [
+            document.getElementById('nota_fiscal_garantia').files[0],
+            document.getElementById('nota_recolhimento').files[0],
+            document.getElementById('nota_entrega_novo').files[0]
+        ];
+
+        for (const file of files) {
+            if (file && file.size > 5 * 1024 * 1024) {
+                e.preventDefault();
+                alert('Um ou mais arquivos excedem o limite de 5MB!');
+                return;
+            }
+        }
+
+        // Mostrar loading
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Salvando...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+
+<style>
+.file-preview .alert {
+    margin-bottom: 0;
+    padding: 8px;
+}
+
+.file-preview img {
+    max-width: 100%;
+    height: auto;
+}
+
+.form-text {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.card-header {
+    font-weight: 600;
+}
+</style>
+{% endblock %}

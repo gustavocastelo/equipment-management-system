@@ -1,0 +1,8 @@
+itsdangerous
+Flask
+Flask-SQLAlchemy
+mysql-connector-python
+Werkzeug
+pdfkit
+wkhtmltopdf
+python-dotenv

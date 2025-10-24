@@ -1,0 +1,136 @@
+{% extends "navbar.html" %}
+
+{% block title %}Editar Impressora - FHEMIG{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h4><i class="fas fa-edit"></i> Editar Impressora</h4>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('edit_impressora', impressora_id=impressora.id) }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="setor_id" class="form-label">Setor *</label>
+                                    <select class="form-select" id="setor_id" name="setor_id" required>
+                                        <option value="">Selecione o setor</option>
+                                        {% for setor in setores %}
+                                            <option value="{{ setor.id }}" {% if impressora.setor_rel.id == setor.id %}selected{% endif %}>
+                                                {{ setor.nome }} - {{ setor.unidade.code }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="ip" class="form-label">Endereço IP *</label>
+                                    <input type="text" class="form-control" id="ip" name="ip" required 
+                                           value="{{ impressora.ip }}" placeholder="Ex: 192.168.1.100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resto do formulário (mantenha igual) -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="marca" class="form-label">Marca *</label>
+                                    <input type="text" class="form-control uppercase" id="marca" name="marca" required 
+                                           value="{{ impressora.marca }}" placeholder="Ex: HP, Brother, Epson">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="modelo" class="form-label">Modelo *</label>
+                                    <input type="text" class="form-control uppercase" id="modelo" name="modelo" required 
+                                           value="{{ impressora.modelo }}" placeholder="Ex: LaserJet Pro M404dn">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="serial_number" class="form-label">Número de Série</label>
+                                    <input type="text" class="form-control uppercase" id="serial_number" name="serial_number" 
+                                           value="{{ impressora.serial_number or '' }}" placeholder="Número de série da impressora">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="tipo" class="form-label">Tipo *</label>
+                                    <select class="form-select" id="tipo" name="tipo" required>
+                                        <option value="">Selecione o tipo</option>
+                                        <option value="LASER" {% if impressora.tipo == 'LASER' %}selected{% endif %}>Laser</option>
+                                        <option value="JATO DE TINTA" {% if impressora.tipo == 'JATO DE TINTA' %}selected{% endif %}>Jato de Tinta</option>
+                                        <option value="MATRICIAL" {% if impressora.tipo == 'MATRICIAL' %}selected{% endif %}>Matricial</option>
+                                        <option value="MULTIFUNCIONAL" {% if impressora.tipo == 'MULTIFUNCIONAL' %}selected{% endif %}>Multifuncional</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status *</label>
+                                    <select class="form-select" id="status" name="status" required>
+                                        <option value="Ativa" {% if impressora.status == 'Ativa' %}selected{% endif %}>Ativa</option>
+                                        <option value="Inativa" {% if impressora.status == 'Inativa' %}selected{% endif %}>Inativa</option>
+                                        <option value="Manutenção" {% if impressora.status == 'Manutenção' %}selected{% endif %}>Em Manutenção</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="ultima_manutencao" class="form-label">Última Manutenção</label>
+                                    <input type="date" class="form-control" id="ultima_manutencao" name="ultima_manutencao"
+                                           value="{{ impressora.ultima_manutencao if impressora.ultima_manutencao else '' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="proxima_manutencao" class="form-label">Próxima Manutenção</label>
+                                    <input type="date" class="form-control" id="proxima_manutencao" name="proxima_manutencao"
+                                           value="{{ impressora.proxima_manutencao if impressora.proxima_manutencao else '' }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="observacoes" class="form-label">Observações</label>
+                            <textarea class="form-control uppercase" id="observacoes" name="observacoes" rows="3" 
+                                      placeholder="Informações adicionais sobre a impressora">{{ impressora.observacoes or '' }}</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('impressoras_management') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Atualizar Impressora
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+.uppercase {
+    text-transform: uppercase;
+}
+
+.patrimony {
+    font-family: monospace;
+    letter-spacing: 1px;
+}
+
+.equipment-item {
+    transition: all 0.3s ease;
+    padding: 15px;
+    border-radius: 5px;
+    background-color: #f8f9fa;
+    margin-bottom: 15px;
+}
+
+.equipment-item:hover {
+    background-color: #e9ecef;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.card-header {
+    font-weight: 600;
+}
+
+.btn {
+    border-radius: 0.25rem;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.table th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #bb2d3b;
+    border-color: #b02a37;
+    color: white;
+}
+
+.alert {
+    border-radius: 0.5rem;
+}
+
+.navbar-brand {
+    font-weight: 600;
+}
+
+.form-text {
+    font-size: 0.875em;
+    color: #6c757d !important;
+}
+
+/* Navbar amarela */
+.navbar-dark {
+    background-color: #ffc107 !important;
+    border-bottom: 2px solid #ffab00;
+}
+
+.navbar-dark .navbar-brand,
+.navbar-dark .nav-link {
+    color: #000 !important;
+    font-weight: 500;
+}
+
+.navbar-dark .nav-link:hover {
+    color: #333 !important;
+    background-color: #ffd54f;
+    border-radius: 4px;
+}
+
+.navbar-dark .dropdown-menu {
+    background-color: #fff;
+    border: 1px solid #ffc107;
+}
+
+.navbar-dark .dropdown-item {
+    color: #000;
+}
+
+.navbar-dark .dropdown-item:hover {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.navbar-dark .text-warning {
+    color: #000 !important;
+    font-weight: 600;
+}
+
+.navbar-dark .text-warning:hover {
+    color: #333 !important;
+    background-color: #ffd54f;
+}
+
+/* Badges coloridos para cargos */
+.badge.bg-danger { background-color: #dc3545 !important; }
+.badge.bg-warning { background-color: #ffc107 !important; color: #000 !important; }
+.badge.bg-info { background-color: #0dcaf0 !important; }
+.badge.bg-primary { background-color: #0d6efd !important; }
+.badge.bg-success { background-color: #198754 !important; }
+.badge.bg-secondary { background-color: #6c757d !important; }
+
+/* Melhorar aparência dos formulários */
+.form-control:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.form-select:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.btn-success {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.btn-success:hover {
+    background-color: #146c43;
+    border-color: #146c43;
+}

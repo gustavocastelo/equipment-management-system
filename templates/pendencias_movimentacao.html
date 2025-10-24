@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0"><i class="fas fa-clipboard-list"></i> Pendências de Movimentação</h1>
+            <a href="{{ url_for('add_pendencia') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nova Pendência
+            </a>
+        </div>
+
+        <!-- Alertas -->
+        {% if pendencias|length == 0 %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+            Nenhuma pendência encontrada no sistema.
+            {% else %}
+            Você não possui pendências registradas.
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="pendenciasTable">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Data Movimentação</th>
+                                <th>Setor</th>
+                                <th>Responsável</th>
+                                {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+                                <th>Usuário</th>
+                                {% endif %}
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pendencia in pendencias %}
+                            <tr>
+                                <td>{{ pendencia.descricao }}</td>
+                                <td>{{ pendencia.data_movimentacao.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ pendencia.setor }}</td>
+                                <td>{{ pendencia.responsavel }}</td>
+                                {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+                                <td>
+                                    <small class="text-muted">Por: {{ pendencia.usuario.name }}</small>
+                                </td>
+                                {% endif %}
+                                <td>
+                                    <span class="badge bg-{% if pendencia.regularizado %}success{% else %}warning{% endif %}">
+                                        {{ 'Regularizado' if pendencia.regularizado else 'Pendente' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        {% if not pendencia.regularizado %}
+                                        <form method="POST" action="{{ url_for('regularizar_pendencia', pendencia_id=pendencia.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-success" title="Marcar como regularizado">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+
+                                        <!-- Verificar se o usuário pode editar esta pendência -->
+                                        {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' or pendencia.user_id == session.user_id %}
+                                        <a href="{{ url_for('edit_pendencia', pendencia_id=pendencia.id) }}" class="btn btn-sm btn-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% endif %}
+
+                                        <!-- Verificar se o usuário pode excluir esta pendência -->
+                                        {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' or pendencia.user_id == session.user_id %}
+                                        <form method="POST" action="{{ url_for('delete_pendencia', pendencia_id=pendencia.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                               onclick="return confirm('Tem certeza que deseja excluir esta pendência?')"
+                                               title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estatísticas -->
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary">{{ pendencias|length }}</h5>
+                        <p class="card-text">Total de Pendências</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-warning">{{ pendencias|selectattr('regularizado', 'equalto', false)|list|length }}</h5>
+                        <p class="card-text">Pendentes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-success">{{ pendencias|selectattr('regularizado', 'equalto', true)|list|length }}</h5>
+                        <p class="card-text">Regularizadas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title text-info">
+                            {% if pendencias|length > 0 %}
+                                {{ ((pendencias|selectattr('regularizado', 'equalto', true)|list|length / pendencias|length) * 100)|round|int }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </h5>
+                        <p class="card-text">Taxa de Regularização</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('pendenciasTable');
+
+    // Só inicializar o DataTables se a tabela existir e tiver dados
+    if (table && table.rows.length > 1) { // Mais de 1 linha (cabeçalho + dados)
+        // Destruir qualquer instância anterior
+        if ($.fn.DataTable.isDataTable('#pendenciasTable')) {
+            $('#pendenciasTable').DataTable().destroy();
+        }
+
+        // Inicializar DataTables
+        $('#pendenciasTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.5/i18n/pt-BR.json'
+            },
+            pageLength: 25,
+            order: [[1, 'desc']], // Ordenar por data de movimentação
+            responsive: true,
+            autoWidth: false,
+            dom: '<"top"lf>rt<"bottom"ip><"clear">',
+            initComplete: function(settings, json) {
+                console.log('DataTables inicializado com sucesso');
+            }
+        });
+    } else {
+        console.log('Tabela sem dados ou não encontrada, DataTables não inicializado');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="mb-0"><i class="fas fa-file-medical"></i> Gerenciamento de Laudos</h1>
+            <a href="{{ url_for('add_laudo') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Novo Laudo
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="laudosTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Patrimônio</th>
+                                <th>Equipamento</th>
+                                <th>Setor Origem</th>
+                                <th>Setor Destino</th>
+                                <th>Unidade</th>
+                                <th>Data</th>
+                                {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+                                <th>Usuário</th>
+                                {% endif %}
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for laudo in laudos %}
+                            <tr>
+                                <td>{{ laudo.patrimony_number }}</td>
+                                <td>{{ laudo.equipment_description }}</td>
+                                <td>{{ laudo.origin_sector }}</td>
+                                <td>{{ laudo.destination_sector }}</td>
+                                <td>{{ laudo.unit.code }}</td>
+                                <td>{{ laudo.created_at.strftime('%d/%m/%Y') }}</td>
+                                {% if is_admin() or is_coordinator() or current_user_role == 'Analista de Rede' %}
+                                <td>
+                                    <small class="text-muted">Por: {{ laudo.user.name }}</small>
+                                </td>
+                                {% endif %}
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{{ url_for('gerar_pdf_laudo', laudo_id=laudo.id) }}"
+                                           class="btn btn-sm btn-info" target="_blank" title="Gerar PDF">
+                                            <i class="fas fa-file-pdf"></i>
+                                        </a>
+                                        <a href="{{ url_for('edit_laudo', laudo_id=laudo.id) }}"
+                                           class="btn btn-sm btn-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" action="{{ url_for('delete_laudo', laudo_id=laudo.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                               onclick="return confirm('Tem certeza que deseja excluir este laudo?')"
+                                               title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('laudosTable');
+    if (table && !$.fn.DataTable.isDataTable('#laudosTable')) {
+        $('#laudosTable').DataTable({
+            language: {
+                url: '//cdn.datatables.net/plug-ins/1.13.5/i18n/pt-BR.json'
+            },
+            pageLength: 25,
+            order: [[5, 'desc']],
+            responsive: true,
+            autoWidth: false,
+            destroy: true
+        });
+    }
+});
+</script>
+{% endblock %}
