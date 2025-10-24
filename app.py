@@ -55,7 +55,7 @@ s = URLSafeTimedSerializer(app.config['SECRET_KEY'])
 
 # Configuração para PDF
 try:
-    PDF_CONFIG = pdfkit.configuration(wkhtmltopdf='/usr/bin/wkhtmltopdf')
+    PDF_CONFIG = pdfkit.configuration(wkhtmltopdf=r"C:\Program Files\wkhtmltopdf\bin\wkhtmltopdf.exe")
 except:
     PDF_CONFIG = None
 
